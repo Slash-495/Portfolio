@@ -35,10 +35,10 @@ export function Hero({ onOpenCopilot }: HeroProps) {
             <span className="w-2 h-2 rounded-full bg-[#455A30] shrink-0" />
             <span>IIITDM Jabalpur (2027 Grad)</span>
             <span>•</span>
-            <span className="text-[#455A30] font-medium">Open to Opportunities</span>
+            <span className="text-[#455A30] font-medium">Open to SWE / Backend / Full-Stack Roles</span>
           </div>
           <p className="text-base sm:text-lg text-[#666662] font-light leading-relaxed">
-            Building reliable AI systems, full-stack web applications, and data analytics pipelines that solve real problems without unnecessary jargon.
+            Building reliable full-stack systems, backend architectures, and AI pipelines with TypeScript, Node.js, Python, PostgreSQL, and Redis.
           </p>
         </div>
 

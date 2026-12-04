@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
 export function ConformalDemandDemo() {
-  const [underageCost, setUnderageCost] = React.useState(45); // Lost margin per stockout ($)
-  const [overageCost, setOverageCost] = React.useState(15); // Holding cost per excess unit ($)
-  const [conformalCoverage, setConformalCoverage] = React.useState(90); // 90% guaranteed coverage
+  const [underageCost, setUnderageCost] = React.useState(20); // Stockout penalty per unit ($20 baseline)
+  const [overageCost, setOverageCost] = React.useState(4); // Holding cost per unit ($4 baseline)
+  const [conformalCoverage, setConformalCoverage] = React.useState(90.87); // 90.87% empirical vs 90% target
 
   // Conformalized interval from LightGBM quantiles
   const lowerBound = 140;
@@ -30,12 +30,12 @@ export function ConformalDemandDemo() {
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-emerald-400" />
           <span className="font-semibold uppercase tracking-wider text-slate-300">
-            CONFORMAL PREDICTION + NEWSVENDOR OPTIMIZER
+            CONFORMALIZED QUANTILE REGRESSION + NEWSVENDOR OPTIMIZER
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="metric">STOCKOUT RATE: 11% (from 48%)</Badge>
-          <Badge variant="active">INVENTORY COST: -31%</Badge>
+          <Badge variant="metric">STOCKOUT RATE: 11.2% (from 48.2%)</Badge>
+          <Badge variant="active">TOTAL COST: -31% ($65,951)</Badge>
         </div>
       </div>
 
@@ -47,17 +47,17 @@ export function ConformalDemandDemo() {
             {(criticalRatio * 100).toFixed(1)}%
           </div>
           <div className="text-[10px] text-slate-400 mt-0.5">
-            Cu / (Cu + Co) Asymmetric Risk
+            Cu / (Cu + Co) • $20 vs $4 default
           </div>
         </div>
 
         <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800">
-          <div className="text-[10px] text-slate-500 uppercase">Conformalized Interval (90%)</div>
+          <div className="text-[10px] text-slate-500 uppercase">Empirical Coverage (Target 90%)</div>
           <div className="text-xl font-bold text-white mt-1">
             [{lowerBound}, {upperBound}] units
           </div>
           <div className="text-[10px] text-slate-400 mt-0.5">
-            p50 Expected Demand: {p50Demand} units
+            {conformalCoverage}% empirical across 3,680 items (45d held-out)
           </div>
         </div>
 

@@ -60,12 +60,12 @@ export function HybridLegalRagDemo() {
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-emerald-400" />
           <span className="font-semibold uppercase tracking-wider text-slate-300">
-            DUAL-STREAM RETRIEVAL: FAISS (DENSE) + BM25 (SPARSE) + COHERE
+            GST-RAG: FAISS (3072-DIM) + BM25 + COHERE RERANK V3.5 &amp; TEXTRACT
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="metric">PRECISION@4: 94.2%</Badge>
-          <Badge variant="active">HALLUCINATION: 2.1% (from 36.8%)</Badge>
+          <Badge variant="metric">PRECISION@4: 94.2% (n=20)</Badge>
+          <Badge variant="active">E-INVOICE AUDIT: 12.7s (629 KB)</Badge>
         </div>
       </div>
 

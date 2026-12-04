@@ -32,22 +32,22 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
   {
     id: "kb-chambers-1",
     projectId: "chambers-legal-rag",
-    projectTitle: "Chambers & Infrastructure",
+    projectTitle: "Chambers & Infrastructure (GST-RAG)",
     category: "Case Study",
-    title: "Chambers & Infrastructure: Hybrid Legal RAG for Indian GST Act",
-    keywords: ["chambers", "legal", "rag", "gst", "faiss", "bm25", "cohere", "rerank", "fastapi", "aws", "precision", "hallucination"],
+    title: "Chambers & Infrastructure (GST-RAG): Hybrid Legal Copilot & AWS Textract Invoice Auditor",
+    keywords: ["chambers", "legal", "rag", "gst", "faiss", "bm25", "cohere", "rerank", "fastapi", "aws", "textract", "s3", "supabase", "docker", "precision"],
     content:
-      "Chambers & Infrastructure (GST-RAG) is an enterprise legal RAG pipeline developed by Arush Jain over the Indian Goods & Services Tax (GST) Act (live at https://chambersandinfastructures.streamlit.app/, GitHub: https://github.com/Slash-495/GST-RAG). It uses a dual-stream hybrid retrieval pipeline combining dense semantic search (FAISS) with sparse statutory keyword search (BM25) fused via Reciprocal Rank Fusion (RRF) and scored with Cohere Cross-Encoder Rerank. It reduced legal hallucinations from 36.8% to 2.1% and achieved 94.2% Precision@4.",
+      "Chambers & Infrastructure (GST-RAG) is a FastAPI GST legal copilot and automated invoice tax auditor built by Arush Jain (live at https://chambersandinfastructures.streamlit.app/, GitHub: https://github.com/Slash-495/GST-RAG). It combines FAISS over 3072-dim Gemini embeddings with BM25 (top-10 each merged and reranked to top-4 with Cohere Rerank v3.5) returning section-, chapter-, and page-level citations at 94.2% Precision@4 (20-question benchmark), plus an AWS Textract (tables + forms) invoice-validation endpoint extracting HSN/SAC codes and CGST/SGST/IGST rates (629 KB PDF in 12.7s) with S3 purge in a finally block, non-root Docker on Render, Supabase audit logging, and pytest coverage.",
   },
   {
     id: "kb-chambers-2",
     projectId: "chambers-legal-rag",
-    projectTitle: "Chambers & Infrastructure",
+    projectTitle: "Chambers & Infrastructure (GST-RAG)",
     category: "Architecture",
-    title: "Dual-Stream RRF & Cohere Cross-Encoder Reranking",
-    keywords: ["chambers", "rrf", "cohere", "dense", "sparse", "dual-stream", "clause", "gst act"],
+    title: "Hybrid FAISS + BM25 + Cohere Rerank v3.5 & Textract Pipeline",
+    keywords: ["chambers", "rrf", "cohere", "dense", "sparse", "dual-stream", "clause", "gst act", "textract", "hsn", "sac"],
     content:
-      "Naive semantic vectors often blur numerical statutory citations (like Section 16(2)(aa) vs Section 16(4)). Chambers & Infrastructure solves this with a dual-stream approach: BM25 guarantees exact legal clause and section number matches, FAISS captures conceptual context, RRF fuses the candidate lists, and Cohere Cross-Encoder reranks the top-50 down to the top-4 most authoritative statutory clauses.",
+      "In GST-RAG, FAISS (3072-dim Gemini embeddings) and BM25 each pull top-10 candidates, which are merged and reranked to the top 4 with Cohere Rerank v3.5 so Gemini cites exact GST Act sections, chapters, and pages. For invoice validation, scanned PDFs pass through AWS Textract (tables + forms) to parse line items and CGST/SGST/IGST rates while temporary S3 staging objects are purged in a finally block, backed by API-key gating and Supabase audit logs.",
   },
   {
     id: "kb-roznamcha-1",
@@ -64,10 +64,10 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
     projectId: "olist-analytics",
     projectTitle: "Olist E-Commerce Analytics Engine",
     category: "Case Study",
-    title: "Olist E-Commerce Analytics Engine: Containerized ELT Data Warehouse",
-    keywords: ["olist", "analytics", "data warehouse", "elt", "sql", "postgresql", "metabase", "bi", "docker", "logistics", "churn", "cltv"],
+    title: "Olist E-Commerce Analytics Engine: 4-Layer PostgreSQL ELT Warehouse",
+    keywords: ["olist", "analytics", "data warehouse", "elt", "sql", "postgresql", "metabase", "pgadmin", "bi", "docker", "logistics", "churn", "row_number", "lag"],
     content:
-      "Olist Analytics Engine is an end-to-end Data Engineering & Warehouse Engine built by Arush Jain on 100,000+ real orders from the Kaggle Brazilian e-commerce dataset (GitHub: https://github.com/Slash-495/Olist-Analytics-Engine). It spins up a containerized PostgreSQL 15 warehouse via Docker Compose, automated ingestion pipelines, and a 4-layer ELT SQL model (raw_data -> staging -> intermediate -> marts) powering Metabase BI executive dashboards. It quantified that shipping delays drop review scores by 2.4 stars, causing an estimated R$ 1.73M in churned revenue.",
+      "Olist Analytics Engine is a 4-layer ELT warehouse and operational reporting project built by Arush Jain on 100K+ real orders from the public Kaggle Olist dataset (GitHub: https://github.com/Slash-495/Olist-Analytics-Engine). Containerized with Docker Compose (PostgreSQL, pgAdmin, Metabase), its raw -> staging -> intermediate -> marts SQL layers use CTEs and window functions (ROW_NUMBER, LAG, 30-day moving averages), delivered via 3 Metabase dashboards and an executive memo with 3 recommendations. Key findings: delivery delays cut average review scores by 2.4 stars (putting ~R$1.73M of revenue at risk from churned non-returning customers), repeat buyers (3.1% of customers) have 2.4x higher AOV, and flagged seller categories average >12-day delivery with ratings below 3.2.",
   },
   {
     id: "kb-optimetrics-1",
@@ -75,19 +75,19 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
     projectTitle: "OptiMetrics",
     category: "Case Study",
     title: "OptiMetrics: Statistical A/B Experimentation Engine & Novelty Decay Platform",
-    keywords: ["optimetrics", "ab testing", "experimentation", "scipy", "statsmodels", "power bi", "dax", "srm", "sample ratio mismatch", "novelty decay", "statistics"],
+    keywords: ["optimetrics", "ab testing", "experimentation", "scipy", "statsmodels", "power bi", "dax", "srm", "sample ratio mismatch", "novelty decay", "mann-whitney", "simpson"],
     content:
-      "OptiMetrics is a production-grade Python and Power BI statistical experimentation platform engineered by Arush Jain to detect hidden segment friction and prevent product rollout failures (GitHub: https://github.com/Slash-495/OptiMetrics). In a 50,000-user checkout redesign experiment showing a deceptive +47.96% aggregate lift, OptiMetrics detected an alarming -47.07% conversion crash on Mobile despite a +135.66% surge on Desktop, and quantified an 80.7% novelty decay in Week 2, projected to avoid $96,300 in lost mobile revenue per 50K users through a segmented rollout strategy.",
+      "OptiMetrics is a Python and Power BI A/B experiment analysis engine engineered by Arush Jain and demonstrated on a simulated 50K-user checkout test (GitHub: https://github.com/Slash-495/OptiMetrics). It automates chi-square SRM checks, power & MDE analysis, two-proportion z-tests (95% CI), and Mann-Whitney U order-value tests. Showing a Simpson's-paradox result, a headline +47.96% conversion lift concealed a -47.07% mobile collapse (9.92% to 5.25%, p < 0.0001) vs +135.66% on desktop, and novelty lift decayed from +80.27% (Week 1) to +15.51% (Week 2). Recommending a segmented rollout (desktop only, fix mobile) projects $96,300 in avoided lost revenue per 50K visitors alongside a Power BI dashboard with custom DAX measures.",
   },
   {
     id: "kb-conformal-1",
     projectId: "conformal-demand-forecasting",
     projectTitle: "Conformal Demand Forecasting",
     category: "Case Study",
-    title: "Conformal Demand Forecasting: Probabilistic Supply Chain Engine",
-    keywords: ["conformal", "demand", "forecasting", "lightgbm", "newsvendor", "fastapi", "docker", "stockout", "inventory", "inventory cost"],
+    title: "Conformal Demand Forecasting: Probabilistic Demand & Newsvendor Inventory Engine",
+    keywords: ["conformal", "demand", "forecasting", "lightgbm", "cqr", "newsvendor", "fastapi", "docker", "stockout", "inventory", "pytest", "github actions"],
     content:
-      "Conformal Demand Forecasting is a probabilistic inventory forecasting engine engineered by Arush Jain using LightGBM, FastAPI, and Docker (GitHub: https://github.com/Slash-495/Conformal-Demand-Forecasting). By combining non-parametric Split Conformal Prediction intervals (90% coverage guarantee) with Newsvendor profit-maximization optimization, it cut retail stockout rates from 48% to 11% and reduced total inventory holding costs by 31% across 3,680 evaluated SKU items.",
+      "Conformal Demand Forecasting is a demand forecasting and inventory cost optimization microservice built by Arush Jain in Python, LightGBM, FastAPI, and Docker on simulated retail data (40 SKUs x 2 stores; GitHub: https://github.com/Slash-495/Conformal-Demand-Forecasting). Multi-quantile LightGBM + Conformalized Quantile Regression achieved 90.87% empirical coverage against a 90% target on a 45-day held-out window (leak-free train/calibration/test split). Mapped to Newsvendor optimization ($20 stockout vs $4 holding cost per unit), stockout rate fell from 48.2% to 11.2% and total stockout + holding cost fell 31% ($65,951) vs a point-forecast baseline across 3,680 test items, shipped via FastAPI with pytest and GitHub Actions CI.",
   },
   {
     id: "kb-leetlens-1",
@@ -104,20 +104,20 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
     projectId: "duffy",
     projectTitle: "Duffy",
     category: "Case Study",
-    title: "Duffy: AI-Powered Real-Time Communication Platform with Whisper Live Transcription",
-    keywords: ["duffy", "communication", "whisper", "live transcription", "webrtc", "rest api", "gemini", "gpt-4", "real-time"],
+    title: "Duffy: Language Learning Platform with Stream WebRTC & Redis Failover",
+    keywords: ["duffy", "language", "sm-2", "cefr", "redis", "mongodb", "fallback", "single-flight", "coalescing", "lua", "webrtc", "stream", "vitest", "supertest"],
     content:
-      "Duffy is an AI-powered real-time communication platform built by Arush Jain (GitHub: https://github.com/Slash-495/Duffy, deployed on Render: https://duffy.onrender.com/). It features responsive dashboards, reusable UI workflows, REST APIs, authentication systems, Gemini/GPT-4 integrations, and low-latency Whisper-based live voice transcription with modular frontend layouts.",
+      "Duffy is a full-stack language learning platform built by Arush Jain with React 19, Node.js/Express, MongoDB, Redis, Stream WebRTC, and Gemini (live at https://duffy.onrender.com/, GitHub: https://github.com/Slash-495/Duffy). It features SM-2 spaced-repetition flashcards, CEFR-adaptive Gemini AI coaching, Stream WebRTC video/chat partner exchange, and educator classroom tools secured with JWT auth, RBAC, and Zod validation. Its optional Redis layer (Sorted Sets leaderboard cutting p50 from 700 ms to 106 ms, 6.6x on remote Atlas; SHA-256 prompt cache-aside; Lua sliding-window limiter admitting 10/100 in 20/20 trials) falls back cleanly to MongoDB—a mid-load Redis shutdown caused 0 failed requests out of 7,495. Single-flight coalescing eliminated cache stampedes (100 concurrent identical AI calls down to 1), backed by 33 Vitest/Supertest CI tests.",
   },
   {
     id: "kb-velora-1",
     projectId: "velora",
     projectTitle: "Velora",
     category: "Case Study",
-    title: "Velora: AI-Powered Resume Builder & ATS Job Optimization Platform",
-    keywords: ["velora", "resume builder", "ats", "job tracker", "resume", "optimization", "nextjs", "tailwind", "ai resume", "vercel"],
+    title: "Velora: AI Career Workspace with Optimistic Locking, Kanban Tracker & RLS",
+    keywords: ["velora", "resume studio", "kanban", "mock interview", "optimistic locking", "postgres", "rls", "rate limiter", "vitest", "nextjs", "supabase"],
     content:
-      "Velora is an AI-powered resume builder and job tracking platform developed by Arush Jain (deployed on Vercel: https://velora-3jpcjj3y1-slashs-projects-1d391125.vercel.app/, GitHub: https://github.com/Slash-495/Velora). It generates ATS-friendly resumes, analyzes job descriptions, extracts missing skills, and provides personalized resume optimization suggestions alongside a centralized job application pipeline tracker.",
+      "Velora is an AI career workspace built by Arush Jain with Next.js 15, React 19, TypeScript, Supabase (PostgreSQL), Gemini, and GitHub Actions (live at https://veloraa-blue.vercel.app/, GitHub: https://github.com/Slash-495/Velora). Users build resumes with debounced autosave, track applications on a Kanban board, and practise AI mock interviews backed by 10 authenticated Gemini API routes (25s timeouts & exponential-backoff retries). Optimistic locking (version column + Postgres trigger) produced 1 winner and 0 lost updates across 1,350 concurrent writes; an atomic Postgres-RPC rate limiter admitted 10/50 simultaneous requests in 20/20 trials; Row-Level Security protects every user table; selective indexing cut a query from 0.91 ms to 0.11 ms (8.4x, EXPLAIN ANALYZE); and Vitest coverage grew from 24 to 54 tests (99% coverage of resume and application data modules).",
   },
   {
     id: "kb-two-tower-1",
@@ -135,15 +135,15 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
     title: "Patent Application Published: Automatic Footrest Assembly for Two Wheeler (2025)",
     keywords: ["patent", "footrest", "two-wheeler", "sensor", "embedded", "pressure sensor", "202421034177", "indian patent office", "2025"],
     content:
-      "Arush Jain has a published patent application (Indian Patent Application No. 202421034177, published 2025) for an Automatic Footrest Assembly for Two Wheeler. The invention is a sensor-based automation system using embedded controllers and pressure sensors, implementing hardware-software integration workflows with fail-safe operational logic.",
+      "Arush Jain has a published patent application (Indian Patent Application No. 202421034177, published 2025) for an Automatic Footrest Assembly for Two Wheeler. The invention is a sensor-based automation system using embedded controllers and pressure sensors with fail-safe operational logic.",
   },
   {
     id: "kb-achievements-1",
     category: "Philosophy",
     title: "Major Achievements, Honors & Distinctions",
-    keywords: ["achievements", "honors", "distinctions", "awards", "amazon ml", "patent", "iiitdm", "leetcode", "open source"],
+    keywords: ["achievements", "honors", "distinctions", "awards", "amazon ml", "google cloud", "gcp", "arcade", "2024", "compute engine", "cloud run", "patent", "iiitdm", "leetcode"],
     content:
-      "Arush Jain's major achievements include: 1) Amazon ML Summer School 2026 selected attendee (mentored by Amazon ML Scientists on LLMs and scalable systems), 2) Indian Patent Application No. 202421034177 published in 2025 for an Automatic Footrest Assembly for Two Wheeler (sensor-based with embedded controllers), 3) 400+ algorithmic problems solved across LeetCode & Codeforces, 4) Author of LeetLens open-source Chrome extension with AST recursion visualizers, and 5) Deployed engineering systems including Velora, Duffy, Roznamcha CRM, Olist Analytics Engine, OptiMetrics, Chambers GST-RAG, and RailRoute Agent.",
+      "Arush Jain's major achievements include: 1) Selected for Amazon ML Summer School 2026 (machine learning and applied data science), 2) Completed the Google Cloud Arcade Facilitator Program (2024) and deployed apps on GCP (Compute Engine, Cloud Run), 3) Patent application published (2025, App. No. 202421034177) for an Automatic Footrest Assembly for Two Wheeler, 4) 400+ algorithmic problems solved on LeetCode & Codeforces, and 5) Deployed full-stack, backend, and AI systems including Velora (veloraa-blue.vercel.app), Duffy (duffy.onrender.com), GST-RAG (chambersandinfastructures.streamlit.app), RailRoute Agent, Roznamcha, Olist Analytics Engine, OptiMetrics, and Conformal Demand Forecasting.",
   },
   {
     id: "kb-education-1",
@@ -151,25 +151,35 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
     title: "Education & Academic Standing at IIITDM Jabalpur",
     keywords: ["education", "college", "iiitdm", "jabalpur", "btech", "smart manufacturing", "university", "arush jain", "2027 grad", "2023", "2027"],
     content:
-      "Arush Jain is a B.Tech student in Smart Manufacturing at IIITDM Jabalpur (2023 - 2027, 2027 Grad). His academic specialization spans AI systems, data analytics warehouses, multi-agent workflows, and advanced algorithmic data structures.",
+      "Arush Jain is a B.Tech student in Smart Manufacturing at IIITDM Jabalpur (2023 - Expected 2027, 2027 Grad). His coursework and engineering focus span Data Structures & Algorithms, OOP, System Design, scalable backend systems, and AI applications.",
+  },
+  {
+    id: "kb-skills-1",
+    category: "Technical Specs",
+    title: "Technical Skills Stack (Languages, Backend, Frontend, Databases, DevOps & Cloud)",
+    keywords: ["skills", "stack", "typescript", "python", "c++", "sql", "nodejs", "express", "fastapi", "nextjs", "react", "tanstack", "zustand", "postgresql", "redis", "mongodb", "supabase", "docker", "vitest", "supertest", "pytest", "autocannon", "gcp", "aws"],
+    content:
+      "Arush Jain's technical stack spans: Languages (TypeScript, JavaScript, Python, SQL, C++); Backend (Node.js, Express.js, FastAPI, REST APIs, JWT/OAuth authentication, RBAC, Zod, WebRTC); Frontend (React, Next.js App Router, Tailwind CSS, TanStack Query, Zustand); Databases & Caching (PostgreSQL with RLS, migrations, indexing, MongoDB, Redis, Supabase); DevOps & Testing (Docker, GitHub Actions CI, Vitest, Supertest, pytest, autocannon, Git, Vercel, Render); Cloud & AI (AWS S3/Textract, GCP Compute Engine/Cloud Run, Gemini API, RAG with FAISS & BM25); Core CS (Data Structures & Algorithms, OOP, System Design).",
   },
   {
     id: "kb-focus-1",
     category: "Technical Specs",
     title: "Core Engineering Focus Areas",
-    keywords: ["focus", "core", "ai", "multi-agent", "analytics", "data warehouse", "full-stack", "data structures", "dsa", "algorithms"],
+    keywords: ["focus", "core", "ai", "multi-agent", "analytics", "data warehouse", "full-stack", "backend", "reliability", "rls", "caching"],
     content:
-      "Arush Jain's primary engineering focus areas are: 1) Scalable AI Systems (fine-tuning, hybrid retrieval, dual-stream architectures), 2) Data Analytics Warehouses (PostgreSQL dimensional marts, ELT pipelines, A/B experimentation engines), 3) Multi-Agent Workflows (triad DAGs, deterministic verification), and 4) Full-Stack Applications (Next.js App Router, FastAPI, Docker).",
+      "Arush Jain builds and ships full-stack and backend systems with TypeScript, Node.js, Python, PostgreSQL, and Redis, focusing on reliability: authentication, Row-Level Security (RLS), atomic rate limiting, caching with graceful fallback, and automated CI test suites.",
   },
   {
     id: "kb-about-personal-1",
     category: "Philosophy",
-    title: "About Arush Jain: Engineering Journey, Side Quests & Interests",
+    title: "About Arush Jain: Engineering Journey, Co-Curriculars & Interests",
     keywords: [
       "about",
       "bio",
       "who is arush",
       "journey",
+      "literature club",
+      "run club",
       "f1",
       "mclaren",
       "liverpool",
@@ -182,15 +192,15 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
       "side quests"
     ],
     content:
-      "Arush Jain is an engineering student at IIITDM Jabalpur (2027 Grad) majoring in Smart Manufacturing, spending all his time architecting scalable AI systems, analytics warehouses, and full-stack applications. His path spans filing a patent application for a sensor-based safety footrest, engineering multi-agent LLM pipelines, probabilistic demand forecasting, and attending the Amazon ML Summer School. Offline, he stresses over McLaren's tire strategy in Formula 1, aggressively supports Liverpool FC, logs miles on Strava, geeks out over classic rock (AC/DC), and is learning Japanese (Rōmaji). His core belief: 'The best software comes from genuine curiosity and good taste, not just typing fast.'",
+      "Arush Jain is an engineering student at IIITDM Jabalpur (2027 Grad) majoring in Smart Manufacturing, spending all his time architecting scalable AI systems, reliable backends, and full-stack applications. Co-curricularly, he organized and managed College Literature Club events and is an active member of a community Run Club co-organizing running events and group games. Offline, he also stresses over McLaren's tire strategy in Formula 1, supports Liverpool FC, logs miles on Strava, loves classic rock (AC/DC), and is learning Japanese (Rōmaji).",
   },
   {
     id: "kb-resume-fullstack",
     category: "Resume",
-    title: "Full-Stack Software Engineering Resume",
-    keywords: ["resume", "cv", "fullstack", "full stack", "react", "nextjs", "node", "webrtc", "duffy", "leetlens", "velora", "download"],
+    title: "Full-Stack & Backend Software Engineering Resume",
+    keywords: ["resume", "cv", "fullstack", "full stack", "backend", "react", "nextjs", "node", "redis", "postgres", "duffy", "velora", "gst-rag", "download"],
     content:
-      "The resume is specifically tailored for Full-Stack Software Engineering positions. It features Arush Jain's expertise in React, Next.js 14, TypeScript, Node.js, Express, WebRTC, Tailwind CSS, PostgreSQL, Prisma, and Docker. Highlighted projects include Duffy (AI-powered real-time communication platform with responsive dashboards and Whisper live transcription), LeetLens (interactive algorithm execution profiler & AST call tree visualizer), and Velora (AI-powered resume builder and ATS job optimization platform). Download or view directly at /resumes/arush_jain_fullstack.pdf.",
+      "Arush Jain's primary Full-Stack & Backend Software Engineering resume highlights TypeScript, Node.js, Python, PostgreSQL (RLS, migrations, indexing), Redis caching with graceful MongoDB fallback, rate limiting, and CI testing. Featured projects are Velora (Next.js 15, Supabase RLS, optimistic locking across 1,350 writes, 54 Vitest tests), Duffy (React 19, Express, MongoDB, Redis, Stream WebRTC, 6.6x p50 speedup, single-flight coalescing, 33 Vitest/Supertest tests), and GST-RAG (FastAPI, FAISS 3072-dim + BM25, Cohere Rerank v3.5, AWS Textract invoice auditor). Download or view directly at /resumes/arush_jain_fullstack.pdf.",
   },
   {
     id: "kb-resume-overview",
@@ -198,7 +208,7 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
     title: "Targeted Resumes Overview (Full Stack, AI Systems, Applied ML, Data Analytics)",
     keywords: ["resumes", "cv", "download", "ai systems", "machine learning", "data analytics", "tracks", "recruiter", "pdf", "fullstack"],
     content:
-      "Arush Jain provides 4 specialized, single-page resumes tailored for distinct engineering tracks: 1) Full-Stack Software Engineering (React.js, Next.js, Node.js, Express, WebRTC, Duffy, LeetLens, Velora - /resumes/arush_jain_fullstack.pdf), 2) AI & LLM Systems Engineering (Python, Gemini API, Cohere Rerank, FAISS, BM25, FastAPI, RailRoute, Chambers GST-RAG - /resumes/arush_jain_ai_systems.pdf), 3) Machine Learning & Applied ML (Conformal Quantile Regression, PyTorch dual encoders, Newsvendor optimization, Automatic footrest assembly patent - /resumes/arush_jain_machine_learning.pdf), and 4) Data & Business Analytics (PostgreSQL 15 dimensional warehouse, Metabase BI, SciPy statistical A/B testing, Olist, OptiMetrics, Roznamcha - /resumes/arush_jain_data_analytics.pdf). All PDFs can be reviewed in the Resumes section (#resume) or downloaded directly.",
+      "Arush Jain provides 4 specialized, single-page resumes tailored for distinct engineering tracks: 1) Full-Stack & Backend Software Engineering (TypeScript, Node.js, Next.js 15, React 19, PostgreSQL RLS, Redis, Velora, Duffy, GST-RAG - /resumes/arush_jain_fullstack.pdf), 2) AI & LLM Systems Engineering (Python, Gemini API, Cohere Rerank v3.5, FAISS, BM25, FastAPI, RailRoute, Chambers GST-RAG - /resumes/arush_jain_ai_systems.pdf), 3) Machine Learning & Applied ML (Conformalized Quantile Regression 90.87% coverage, PyTorch dual encoders, Newsvendor optimization, Automatic footrest assembly patent - /resumes/arush_jain_machine_learning.pdf), and 4) Data & Business Analytics (4-layer PostgreSQL ELT warehouse, Metabase BI, Power BI DAX, SciPy A/B testing, Olist, OptiMetrics, Conformal Demand Forecasting - /resumes/arush_jain_data_analytics.pdf). All PDFs can be reviewed in the Resumes section (#resume) or downloaded directly.",
   },
   {
     id: "kb-contact-1",

@@ -154,8 +154,8 @@ export function queryRagCopilot(query: string): RagResponse {
     );
   } else if (primaryMatch.projectId === "chambers-legal-rag") {
     suggestedFollowUps.push(
-      "How does BM25 and FAISS fusion lower hallucinations to 2.1%?",
-      "Why is Cohere Cross-Encoder reranking critical for GST sections?"
+      "How does FAISS + BM25 + Cohere Rerank v3.5 achieve 94.2% Precision@4?",
+      "How does the AWS Textract invoice auditor handle S3 cleanup?"
     );
   } else if (primaryMatch.projectId === "roznamcha") {
     suggestedFollowUps.push(
@@ -184,8 +184,13 @@ export function queryRagCopilot(query: string): RagResponse {
     );
   } else if (primaryMatch.projectId === "duffy") {
     suggestedFollowUps.push(
-      "How does Duffy integrate Whisper API for live audio transcription?",
-      "How does the WebRTC architecture enable real-time communication?"
+      "How did Duffy survive a mid-load Redis shutdown with 0 failed requests out of 7,495?",
+      "How does single-flight coalescing collapse 100 concurrent AI requests into 1?"
+    );
+  } else if (primaryMatch.projectId === "velora") {
+    suggestedFollowUps.push(
+      "How does Velora achieve 0 lost updates across 1,350 concurrent writes?",
+      "How does the atomic Postgres-RPC rate limiter work in Velora?"
     );
   } else if (primaryMatch.category === "Patent") {
     suggestedFollowUps.push(

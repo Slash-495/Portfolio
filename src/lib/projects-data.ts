@@ -223,155 +223,164 @@ export const PROJECTS: ProjectCaseStudy[] = [
   {
     id: "chambers-legal-rag",
     slug: "chambers-legal-rag",
-    title: "Chambers & Infrastructure",
-    tagline: "Dual-stream hybrid retrieval pipeline (FAISS + BM25, Cohere Rerank) for the Indian GST Act",
+    title: "Chambers & Infrastructure (GST-RAG)",
+    tagline: "Hybrid legal GST copilot (FAISS + BM25, Cohere Rerank v3.5) and automated AWS Textract invoice auditor",
     category: "AI Systems",
     status: "PRODUCTION",
-    year: "2025",
+    year: "2025 – 2026",
     githubUrl: "https://github.com/Slash-495/GST-RAG",
     liveUrl: "https://chambersandinfastructures.streamlit.app/",
-    coldStartNote: "Hosted on Streamlit Cloud • May take ~30s to wake from sleep",
+    coldStartNote: "Hosted on Streamlit Cloud / Render • May take ~30s to wake from sleep",
     summary:
-      "Engineered an enterprise-grade legal RAG system over the Indian Goods & Services Tax (GST) Act using a dual-stream hybrid retrieval architecture (FAISS dense vectors + BM25 sparse lexical search) fused via Reciprocal Rank Fusion and re-ranked with Cohere Rerank. Slashed legal hallucination rates from 36.8% to 2.1% and achieved 94.2% Precision@4.",
+      "Built a FastAPI service for Indian GST Q&A using hybrid retrieval (FAISS over 3072-dim Gemini embeddings + BM25; top 10 from each merged and reranked to top 4 with Cohere Rerank v3.5), returning section-, chapter-, and page-level citations with 94.2% Precision@4 on a 20-question statutory benchmark. Added an AWS Textract (tables + forms) invoice-validation endpoint extracting HSN/SAC codes and CGST/SGST/IGST rates from scanned PDFs (629 KB e-invoice in 12.7s) with S3 purge in a finally block, shipped in non-root Docker on Render with Supabase audit logging and pytest coverage.",
     primaryMetric: {
-      label: "Hallucination Rate",
-      value: "2.1% (from 36.8%)",
+      label: "Statutory Precision@4",
+      value: "94.2% (n=20 benchmark)",
     },
     metrics: [
       {
-        label: "Hallucination Rate",
-        value: "2.1%",
-        change: "-94.3%",
-        description: "Down from 36.8% in baseline naive vector RAG",
-      },
-      {
         label: "Precision@4",
         value: "94.2%",
-        change: "+31.7%",
-        description: "Exact statutory sub-clause retrieval on complex GST queries",
+        change: "20-Q Benchmark",
+        description: "Section-, chapter-, and page-level citations from official GST Acts",
       },
       {
-        label: "Retrieval Latency",
-        value: "285ms",
-        change: "p95",
-        description: "Dense FAISS + BM25 fused with Reciprocal Rank Fusion (RRF)",
+        label: "Invoice Auditor",
+        value: "12.7s (629 KB)",
+        change: "AWS Textract",
+        description: "Extracts line items, HSN/SAC & CGST/SGST/IGST rates; purges S3 in finally",
       },
       {
-        label: "Corpus Scale",
-        value: "1,200+ Pages",
-        change: "Full Act",
-        description: "Entire Indian GST Act, Circulars, Notifications & Case Law",
+        label: "Hybrid Retrieval",
+        value: "3072-dim + BM25",
+        change: "Cohere v3.5",
+        description: "Top 10 dense + top 10 sparse merged and reranked to top 4 passages",
+      },
+      {
+        label: "Deployment & CI",
+        value: "Non-Root Docker",
+        change: "Render + pytest",
+        description: "API-key-gated FastAPI, Streamlit UI, Supabase audit logs & pytest suite",
       },
     ],
-    techStack: ["FastAPI", "FAISS", "BM25", "Cohere Rerank", "LangChain", "Streamlit", "AWS"],
+    techStack: [
+      "Python",
+      "FastAPI",
+      "FAISS",
+      "BM25",
+      "Cohere Rerank v3.5",
+      "Gemini API",
+      "AWS Textract",
+      "AWS S3",
+      "Docker",
+      "Supabase",
+      "Streamlit",
+      "pytest",
+    ],
     problem: {
       context:
-        "The Indian GST framework contains thousands of interdependent circulars, cross-referencing statutory sections and compounding exemptions. Standard embedding-based RAG models hallucinate legal interpretations because vector similarity alone confuses section numbers (e.g. Section 16(2) vs Section 16(4)).",
+        "The Indian GST framework contains thousands of interdependent circulars and statutory sub-clauses where dense embeddings alone confuse exact section numbers (e.g., Section 16(2) vs 16(4)). Meanwhile, tax teams also need reliable line-item auditing of scanned PDF e-invoices.",
       painPoints: [
-        "Dense vectors fail on exact alphanumeric statutory citations (e.g. Rule 86B)",
-        "Naive chunking cuts clauses in half, destroying conditional legal qualifications",
-        "Hallucinated citations lead to legal penalties and incorrect tax filings",
+        "Dense vectors miss exact alphanumeric statutory citations, chapters, and rules",
+        "Manual audit of scanned GST invoice tables for HSN/SAC and CGST/SGST/IGST discrepancies is slow",
+        "Staged scanned PDFs in cloud object storage risk lingering if exceptions occur during OCR",
       ],
       constraints: [
-        "Zero hallucination tolerance on statutory citations and tax rate exemptions",
-        "Exact clause-level citation attribution on every generated response",
-        "Sub-second end-to-end response for interactive legal counsel use",
+        "Section-, chapter-, and page-level attribution grounded strictly in official GST Acts",
+        "Deterministic S3 staging file cleanup in a finally block after every Textract invoice request",
+        "Non-root Dockerized backend with health checks, API-key gating, and Supabase query audit logs",
       ],
     },
     solution: {
       overview:
-        "Built a dual-stream hybrid pipeline combining dense semantic vector search with sparse BM25 keyword matching, integrated with hierarchical clause-aware chunking and Cohere neural re-ranking.",
+        "Engineered a two-capability FastAPI backend on Render paired with a Streamlit frontend: (1) hybrid FAISS (3072-dim Gemini embeddings) + BM25 retrieval reranked with Cohere Rerank v3.5, and (2) an AWS Textract tables + forms invoice-validation endpoint with guaranteed S3 cleanup and Supabase audit logging.",
       architectureHighlights: [
-        "Hierarchical Clause-Aware Chunking: Preserves statutory parent-child relationships",
-        "Dual-Stream Retrieval: Dense FAISS (conceptual semantic match) + BM25 (exact section/rule match)",
-        "Reciprocal Rank Fusion (RRF, k=60): Normalizes and merges dense and sparse scores",
-        "Cohere Cross-Encoder Rerank: Top-25 candidates compressed to top-4 high-precision contexts",
+        "Hybrid Retrieval (Top-10 + Top-10 -> Top-4): FAISS over 3072-dim Gemini embeddings fused with BM25 and scored by Cohere Rerank v3.5",
+        "Automated Invoice Auditor: AWS Textract (tables + forms) extracts line items, HSN/SAC codes, and CGST/SGST/IGST rates (629 KB PDF in 12.7s)",
+        "Fail-Safe Cloud Hygiene: Temporary S3 staging objects purged in a finally block after every request",
+        "Production Hardening: Non-root Docker image with health checks, API-key-gated endpoints, Supabase audit logging, and pytest coverage",
       ],
       tradeOffs: [
         {
-          choice: "Hybrid dense + sparse with RRF over vector-only retrieval",
-          alternative: "Pure OpenAI text-embedding-3-large vector search",
+          choice: "FAISS (3072-dim Gemini embeddings) + BM25 + Cohere Rerank v3.5",
+          alternative: "Vector-only retrieval without cross-encoder reranking",
           reason:
-            "Vector search alone misses exact statutory section tokens like '16(4)'. BM25 ensures 100% keyword recall for alphanumeric legal identifiers.",
+            "BM25 locks in exact statutory section numbers while Cohere Rerank v3.5 filters the merged top-20 pool to the top 4 authoritative passages, yielding 94.2% Precision@4.",
         },
         {
-          choice: "Cross-encoder re-ranking over LLM context stuffing",
-          alternative: "Passing top-20 retrieved chunks directly to LLM prompt",
+          choice: "AWS Textract (tables + forms) with finally-block S3 purge",
+          alternative: "Plain PDF text extraction or multimodal LLM vision alone",
           reason:
-            "Cross-encoders eliminate irrelevant noise and attention distraction ('lost in the middle'), reducing prompt cost by 78% and boosting answer precision.",
+            "Textract reliably parses multi-column GST invoice tables and HSN/tax grids on scanned PDFs while guaranteed S3 deletion prevents storage leaks.",
         },
       ],
     },
     architecture: {
       diagramDescription:
-        "Dual-stream retrieval pipeline: Legal Query -> Query Expander -> Parallel Stream [FAISS Dense + BM25 Sparse] -> Reciprocal Rank Fusion (k=60) -> Cohere Rerank -> Grounded Generation",
+        "FastAPI (Non-Root Docker) -> [Q&A: FAISS 3072d + BM25 -> Cohere v3.5 -> Gemini Citations] | [Audit: S3 Staging -> AWS Textract -> S3 Purge] -> Supabase Audit Log",
       nodes: [
         {
           id: "query",
-          title: "Legal Query",
+          title: "FastAPI Gateway",
           type: "input",
-          description: "Statutory query or tax rate dispute",
-          tech: "FastAPI Ingress",
+          description: "API-key-gated endpoints serving Streamlit frontend with health checks",
+          tech: "FastAPI / Docker",
         },
         {
           id: "dense",
-          title: "FAISS Dense Stream",
+          title: "FAISS + BM25 Retrieval",
           type: "process",
-          description: "HNSW index over 1536-dim legal embeddings",
-          tech: "FAISS HNSW",
-        },
-        {
-          id: "sparse",
-          title: "BM25 Sparse Stream",
-          type: "process",
-          description: "Inverted index tuned for section numbers & alphanumeric keywords",
-          tech: "rank_bm25",
+          description: "Top-10 from 3072-dim Gemini FAISS index + top-10 from BM25 lexical index",
+          tech: "FAISS + rank_bm25",
         },
         {
           id: "rrf",
-          title: "RRF & Cohere Rerank",
+          title: "Cohere Rerank v3.5",
           type: "process",
-          description: "Fuses rankings and scores top-4 most authoritative context passages",
-          tech: "Cohere API / RRF",
+          description: "Merges and reranks candidates to top-4 statutory passages for Gemini synthesis",
+          tech: "Cohere Rerank v3.5",
+        },
+        {
+          id: "textract",
+          title: "Invoice Tax Auditor",
+          type: "process",
+          description: "Extracts HSN/SAC & CGST/SGST/IGST via Textract; purges S3 in finally block",
+          tech: "AWS Textract + S3",
         },
         {
           id: "synthesis",
-          title: "Grounded Synthesizer",
+          title: "Audit Log & Citations",
           type: "output",
-          description: "Generates legal opinion strictly citing retrieved statutory clauses",
-          tech: "Gemini / Claude",
+          description: "Returns section/chapter/page citations & logs every query to Supabase",
+          tech: "Gemini + Supabase",
         },
       ],
       dataFlowSteps: [
-        "User submits legal tax query (e.g. 'Conditions for claiming Input Tax Credit under Section 16')",
-        "Query expander extracts statutory references and synonyms",
-        "Dense FAISS retrieves top-25 semantically similar passages",
-        "Sparse BM25 retrieves top-25 exact statutory keyword matches",
-        "Reciprocal Rank Fusion merges streams into unified 35-candidate pool",
-        "Cohere cross-encoder reranker picks top-4 authoritative chunks",
-        "Synthesizer generates formal legal breakdown with bracketed section citations",
+        "Streamlit client dispatches GST Q&A query or scanned PDF invoice to API-key-gated FastAPI backend",
+        "For Q&A: FAISS (3072-dim Gemini embeddings) and BM25 each retrieve top-10 candidate chunks",
+        "Cohere Rerank v3.5 reranks the merged pool to top-4 authoritative statutory passages",
+        "Gemini generates the legal answer with section-, chapter-, and page-level citations",
+        "For Invoices: PDF stages briefly in S3, AWS Textract (tables + forms) parses HSN/SAC & tax rates (12.7s for 629 KB), and finally block purges S3",
+        "Every query and audit event is persisted to Supabase with pytest covering chunking, chat, and bill validation",
       ],
     },
     codeHighlights: [
       {
-        title: "Reciprocal Rank Fusion (RRF) Implementation",
+        title: "Textract Invoice Audit with Guaranteed S3 Cleanup",
         language: "python",
-        code: `def reciprocal_rank_fusion(dense_ranks: list[str], sparse_ranks: list[str], k: int = 60) -> list[tuple[str, float]]:
-    scores: dict[str, float] = {}
-    
-    # Process dense vector rankings
-    for rank, doc_id in enumerate(dense_ranks):
-        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank + 1)
-        
-    # Process sparse BM25 rankings
-    for rank, doc_id in enumerate(sparse_ranks):
-        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank + 1)
-        
-    # Sort merged candidate pool by fused score
-    fused_results = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-    return fused_results`,
+        code: `async def audit_gst_invoice(pdf_bytes: bytes, s3_key: str) -> InvoiceAuditResult:
+    try:
+        s3_client.put_object(Bucket=STAGING_BUCKET, Key=s3_key, Body=pdf_bytes)
+        response = textract_client.analyze_document(
+            Document={"S3Object": {"Bucket": STAGING_BUCKET, "Name": s3_key}},
+            FeatureTypes=["TABLES", "FORMS"],
+        )
+        return parse_hsn_and_tax_rates(response)
+    finally:
+        # Always purge temporary scanned invoice from S3, even if Textract fails
+        s3_client.delete_object(Bucket=STAGING_BUCKET, Key=s3_key)`,
         explanation:
-          "RRF blends heterogeneous retrieval scores without requiring fragile calibration or arbitrary manual weights.",
+          "Ensures zero lingering PII/financial staging files in S3 while extracting structured HSN/SAC and CGST/SGST/IGST tax rates.",
       },
     ],
     interactiveDemoType: "legal-rag",
@@ -520,13 +529,13 @@ FROM merchant_customer_aggregates;`,
     id: "olist-analytics",
     slug: "olist-analytics",
     title: "Olist E-Commerce Analytics Engine",
-    tagline: "Containerized ELT data warehouse and Metabase BI engine over 100k+ Brazilian marketplace orders",
+    tagline: "4-layer PostgreSQL ELT warehouse & 3 Metabase dashboards over 100K+ Brazilian marketplace orders",
     category: "Data & Analytics",
     status: "DEPLOYED",
     year: "2025",
     githubUrl: "https://github.com/Slash-495/Olist-Analytics-Engine",
     summary:
-      "Built an end-to-end Data Engineering & Analytics Warehouse Engine on 100,000+ real orders from the Kaggle Olist Brazilian e-commerce dataset. Orchestrated a containerized PostgreSQL 15 warehouse via Docker Compose, automated ingestion pipelines, and built a 4-layer ELT SQL model (raw -> staging -> intermediate -> marts) feeding interactive Metabase BI dashboards.",
+      "Built an e-commerce analytics warehouse and operational reporting engine over 100K+ real orders from the public Kaggle Olist dataset. Quantified that delivery delays cut average review scores by 2.4 stars (putting an estimated R$1.73M of revenue at risk from churned non-returning customers), found repeat buyers (3.1% of customers) spend 2.4x higher AOV, and flagged seller categories with >12-day average delivery and ratings below 3.2 across a containerized 4-layer PostgreSQL ELT warehouse (raw, staging, intermediate, marts using CTEs, ROW_NUMBER, LAG, and 30-day moving averages), pgAdmin, and 3 Metabase dashboards plus an executive memo with 3 recommendations.",
     primaryMetric: {
       label: "Logistics Churn Impact",
       value: "R$ 1.73M Quantified",
@@ -534,30 +543,30 @@ FROM merchant_customer_aggregates;`,
     metrics: [
       {
         label: "Order Volume",
-        value: "100k+ Orders",
+        value: "100K+ Orders",
         change: "Kaggle Olist",
-        description: "Relational data across customers, products, payments, sellers, and geolocation",
+        description: "4-layer ELT warehouse across orders, payments, reviews, and sellers",
       },
       {
         label: "Review Drop",
         value: "-2.4 Stars",
         change: "Penalty",
-        description: "Quantified review score drop resulting from delivery delays",
+        description: "Delivery delays drive churn risk estimated at R$1.73M",
       },
       {
         label: "Repeat Buyer AOV",
         value: "2.4x Higher",
-        change: "Retention",
-        description: "Repeat buyers account for 2.4x higher average order value",
+        change: "3.1% cohort",
+        description: "Flagged seller categories with >12-day avg delivery and <3.2 rating",
       },
       {
-        label: "ELT Pipeline",
-        value: "4-Layer SQL",
-        change: "PostgreSQL 15",
-        description: "raw_data -> staging -> intermediate -> marts architecture",
+        label: "ELT & Reporting",
+        value: "4-Layer + 3 BI",
+        change: "Docker Compose",
+        description: "PostgreSQL (ROW_NUMBER, LAG, 30d MAs), pgAdmin & 3 Metabase dashboards",
       },
     ],
-    techStack: ["PostgreSQL 15", "Docker Compose", "Metabase BI", "Python 3.10", "SQLAlchemy", "Pandas"],
+    techStack: ["PostgreSQL", "SQL (CTEs, Window Functions)", "Python", "Metabase", "pgAdmin", "Docker Compose"],
     problem: {
       context:
         "The Olist e-commerce dataset contains over 100,000 complex relational orders spanning a multi-year Brazilian marketplace. Naive spreadsheet or single-script pandas analyses face performance bottlenecks and fail to capture systemic operational frictions like delivery delays, seller bottlenecks, and customer churn.",
@@ -963,108 +972,133 @@ def evaluate_experiment_rigor(control_users, variant_users, control_conv, varian
     id: "duffy",
     slug: "duffy",
     title: "Duffy",
-    tagline: "AI-Powered Real-Time Communication Platform with Whisper Live Transcription",
+    tagline: "Language learning platform with real-time Stream WebRTC video partner exchange, Redis caching & single-flight coalescing",
     category: "Full Stack",
     status: "DEPLOYED",
-    year: "2025",
+    year: "2025 – 2026",
     githubUrl: "https://github.com/Slash-495/Duffy",
     liveUrl: "https://duffy.onrender.com/",
     coldStartNote: "Hosted on Render Free Tier • May take ~30s to wake from sleep",
     summary:
-      "Architected an AI-powered real-time communication platform featuring responsive dashboards and reusable UI workflows. Integrated REST APIs, authentication systems, Gemini/GPT-4 features, and Whisper-based live transcription with modular frontend layouts.",
+      "Built a full-stack language learning platform (React 19, Node.js/Express, MongoDB, Redis, Stream WebRTC, Gemini) featuring SM-2 spaced-repetition flashcards, CEFR-adaptive Gemini AI coaching, Stream WebRTC video/chat partner exchange, and educator classroom tools secured with JWT auth, RBAC, and Zod validation. Added an optional Redis layer (Sorted Sets leaderboard, SHA-256 prompt cache-aside, Lua sliding-window limiter) with automatic MongoDB fallback (leaderboard p50 cut from 700 ms to 106 ms, 6.6x; mid-load Redis shutdown caused 0 failed requests out of 7,495) and fixed a cache stampede via single-flight coalescing (100 concurrent identical AI calls down to 1; 33 Vitest/Supertest CI tests).",
     primaryMetric: {
-      label: "Audio Transcription",
-      value: "Whisper API Live",
+      label: "Redis & Failover",
+      value: "6.6x p50 • 0/7,495 fails",
     },
     metrics: [
       {
-        label: "Live Transcription",
-        value: "Whisper API",
-        change: "Real-time",
-        description: "Live voice-to-text transcription with low-latency streaming",
+        label: "Leaderboard p50",
+        value: "106 ms",
+        change: "6.6x faster",
+        description: "Cut from 700 ms (remote Atlas) using Redis Sorted Sets leaderboard",
       },
       {
-        label: "Protocol",
-        value: "WebRTC + REST",
-        change: "Sub-50ms",
-        description: "Direct real-time communication mesh and responsive API dispatch",
+        label: "Graceful Fallback",
+        value: "0 / 7,495 fails",
+        change: "Mid-load chaos",
+        description: "Automatic MongoDB fallback survived mid-load Redis shutdown cleanly",
       },
       {
-        label: "UI Architecture",
-        value: "Reusable Layouts",
-        change: "Modular",
-        description: "Component library of forms, telemetry cards, and interactive layouts",
+        label: "Cache Stampede Fix",
+        value: "100 → 1 call",
+        change: "Single-flight",
+        description: "Single-flight coalescing deduplicated 100 concurrent identical Gemini requests",
       },
       {
-        label: "AI Orchestration",
-        value: "Gemini / GPT-4",
-        change: "Contextual",
-        description: "Context-aware conversational assistance integrated into communication streams",
+        label: "Limiter & CI",
+        value: "10/100 • 33 Tests",
+        change: "20/20 trials",
+        description: "Lua sliding-window limiter + 33 Vitest/Supertest tests running in CI",
       },
     ],
-    techStack: ["Next.js 14", "Node.js", "WebRTC", "Gemini API", "Whisper API", "REST APIs", "Tailwind CSS"],
+    techStack: [
+      "React 19",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Redis",
+      "Stream WebRTC",
+      "Gemini API",
+      "JWT / RBAC",
+      "Zod",
+      "Vitest",
+      "Supertest",
+    ],
     problem: {
       context:
-        "Modern remote collaboration platforms often suffer from fragmented communication tooling, sluggish transcription integrations, and rigid user interfaces that cannot adapt to multi-party communication workflows.",
+        "Interactive language immersion platforms combining live video partner exchange, leaderboards, and generative AI coaching quickly hit latency spikes, redundant LLM spend during traffic bursts, and single-point cache failures on hosted cloud databases.",
       painPoints: [
-        "High latency in server-side speech transcription and transcription lag",
-        "Complex state reconciliation across concurrent real-time audio streams",
-        "Inconsistent component designs creating disjointed dashboard experiences",
+        "Remote MongoDB Atlas leaderboard aggregation hitting 700 ms p50 under traffic",
+        "Cache stampedes firing 100 duplicate upstream Gemini API calls on concurrent identical prompts",
+        "Hard crashes when an external Redis cache disconnects mid-traffic",
       ],
       constraints: [
-        "Sub-100ms real-time audio communication streaming buffer",
-        "Deterministic local-first session state with seamless REST reconciliation",
-        "Mobile-first responsive dashboard supporting high-density telemetry views",
+        "Optional Redis layer must degrade seamlessly to MongoDB with zero dropped requests",
+        "Strict atomic rate limiting (10 of 100 simultaneous requests across 20/20 trials)",
+        "Secure JWT authentication, RBAC educator controls, and Zod request validation",
       ],
     },
     solution: {
       overview:
-        "Built a modular real-time communication system that couples WebRTC low-latency streaming with Whisper-based transcription and responsive Next.js frontend workflows.",
+        "Architected a resilient React 19 + Node.js/Express platform combining SM-2 flashcards, CEFR-adaptive Gemini coaching, and Stream WebRTC rooms with an optional Redis acceleration layer backed by automatic MongoDB fallback and single-flight request coalescing.",
       architectureHighlights: [
-        "WebRTC Mesh: Peer-to-peer audio transmission with minimal server relay overhead",
-        "Whisper Transcription: Real-time speech-to-text processing for live captions and meeting summaries",
-        "Responsive Component Engine: Unified form, card, and modal workflows styled with Tailwind CSS",
+        "Redis Acceleration + MongoDB Fallback: Sorted Sets leaderboard (700 ms -> 106 ms p50), SHA-256 prompt cache-aside, and Lua sliding-window limiter surviving Redis shutdown (0/7,495 failures)",
+        "Single-Flight Stampede Coalescing: Merges concurrent identical AI prompt misses so 100 simultaneous requests trigger only 1 upstream Gemini call",
+        "Real-Time Exchange & Learning Core: Stream WebRTC video/chat partner exchange, SM-2 spaced repetition, CEFR-adaptive AI coaching, and RBAC classroom tools",
       ],
       tradeOffs: [
         {
-          choice: "WebRTC peer streaming",
-          alternative: "Centralized media server (SFU/MCU)",
-          reason: "Maximizes privacy and delivers minimal latency for direct communication.",
+          choice: "Optional Redis layer with automatic MongoDB fallback",
+          alternative: "Hard dependency on Redis as primary store",
+          reason:
+            "Captures 6.6x leaderboard latency reduction in steady state while guaranteeing 0 failed requests out of 7,495 if Redis shuts down mid-load.",
         },
         {
-          choice: "Whisper API live ingestion",
-          alternative: "Browser native Web Speech API only",
-          reason: "Provides superior transcription accuracy across diverse accents and noisy environments.",
+          choice: "Single-flight in-process coalescing + SHA-256 prompt cache-aside",
+          alternative: "Standard naive get/set caching around Gemini calls",
+          reason:
+            "Eliminates cache stampedes by collapsing 100 concurrent identical AI misses into a single upstream API invocation.",
         },
       ],
     },
     architecture: {
-      diagramDescription: "Client -> WebRTC Mesh -> Whisper Transcription -> AI Contextual Layer",
+      diagramDescription:
+        "React 19 Client -> Express (JWT/RBAC/Zod) -> [Lua Limiter | Single-Flight + SHA-256 Cache | Redis Sorted Sets <-> MongoDB Fallback] -> Stream WebRTC & Gemini",
       nodes: [
-        { id: "d1", title: "Audio Input", type: "input", description: "Microphone stream", tech: "Web Audio API" },
-        { id: "d2", title: "WebRTC Engine", type: "process", description: "Peer-to-peer transmission", tech: "WebRTC" },
-        { id: "d3", title: "Whisper Transcription", type: "process", description: "Speech-to-text pipeline", tech: "Whisper API" },
-        { id: "d4", title: "Next.js Dashboard", type: "output", description: "Interactive responsive UI", tech: "Next.js 14" },
+        { id: "d1", title: "React 19 + Stream WebRTC", type: "input", description: "SM-2 decks, CEFR AI coach & live video exchange", tech: "React 19 / WebRTC" },
+        { id: "d2", title: "Express Auth & Limiter", type: "process", description: "JWT/RBAC/Zod + Redis Lua sliding-window limiter (10/100)", tech: "Node.js / Lua" },
+        { id: "d3", title: "Single-Flight Cache Layer", type: "process", description: "SHA-256 cache-aside & single-flight coalescing (100 -> 1)", tech: "Redis + Coalescer" },
+        { id: "d4", title: "MongoDB Atlas Fallback", type: "storage", description: "Automatic fallback store (0/7,495 fails during Redis outage)", tech: "MongoDB + Vitest" },
       ],
       dataFlowSteps: [
-        "Microphone audio is captured and piped through low-latency WebRTC streams.",
-        "Audio packets are processed via Whisper for near-instant transcription.",
-        "Transcribed text feeds AI contextual assistant for meeting highlights.",
-        "Responsive UI updates dashboards and transcription panels with zero layout shift.",
+        "Authenticated requests pass JWT, RBAC, and Zod schema validation in Express.",
+        "Lua sliding-window rate limiter enforces exact quota (admitting 10 of 100 simultaneous bursts in 20/20 trials).",
+        "Leaderboard queries hit Redis Sorted Sets (106 ms p50) and automatically fall back to MongoDB Atlas if Redis is unavailable.",
+        "Identical concurrent AI coaching misses coalesce via single-flight deduplication before calling Gemini.",
       ],
     },
     codeHighlights: [
       {
-        title: "Whisper Live Audio Ingestion Handler",
+        title: "Single-Flight Coalescing & SHA-256 Prompt Cache",
         language: "typescript",
-        code: `export async function handleAudioStream(audioBlob: Blob) {
-  const formData = new FormData();
-  formData.append("file", audioBlob, "audio.wav");
-  formData.append("model", "whisper-1");
-  const res = await fetch("/api/transcribe", { method: "POST", body: formData });
-  return await res.json();
+        code: `const inFlight = new Map<string, Promise<string>>();
+
+export async function getCoalescedAiReply(promptKey: string, fetcher: () => Promise<string>) {
+  const cached = await safeRedisGet(promptKey); // falls back cleanly on Redis error
+  if (cached) return cached;
+
+  if (!inFlight.has(promptKey)) {
+    const promise = fetcher()
+      .then(async (res) => {
+        await safeRedisSet(promptKey, res, 3600);
+        return res;
+      })
+      .finally(() => inFlight.delete(promptKey));
+    inFlight.set(promptKey, promise);
+  }
+  return inFlight.get(promptKey)!; // 100 concurrent misses -> 1 upstream call
 }`,
-        explanation: "Pipes real-time audio segments into transcription pipeline with sub-second feedback.",
+        explanation: "Prevents cache stampedes by sharing one upstream Gemini promise across concurrent identical misses while tolerating Redis outages.",
       },
     ],
     interactiveDemoType: "duffy",
@@ -1073,56 +1107,56 @@ def evaluate_experiment_rigor(control_users, variant_users, control_conv, varian
     id: "conformal-forecasting",
     slug: "conformal-forecasting",
     title: "Conformal Demand Forecasting",
-    tagline: "Probabilistic inventory forecasting engine via LightGBM & Newsvendor optimization",
+    tagline: "Multi-quantile LightGBM & Conformalized Quantile Regression with Newsvendor inventory optimization",
     category: "Applied ML",
     status: "PRODUCTION",
     year: "2025",
     githubUrl: "https://github.com/Slash-495/Conformal-Demand-Forecasting",
     summary:
-      "Developed an end-to-end probabilistic supply chain forecasting engine combining LightGBM gradient boosting, split conformal prediction intervals, and Newsvendor profit-maximization optimization. Containerized with Docker and served via FastAPI, cutting retail stockout rates from 48% to 11% and reducing total inventory holding costs by 31%.",
+      "Built a demand forecasting and inventory cost optimization microservice on simulated retail data (40 SKUs x 2 stores) combining multi-quantile LightGBM with Conformalized Quantile Regression (90.87% empirical coverage vs 90% target on a 45-day held-out window with a leak-free train/calibration/test split). Mapped calibrated intervals to Newsvendor optimization (stockout $20 vs holding $4 per unit), cutting stockout rate from 48.2% to 11.2% and total stockout + holding cost by 31% ($65,951) vs a point-forecast baseline across 3,680 test items, shipped as a containerized FastAPI microservice with pytest tests and GitHub Actions CI.",
     primaryMetric: {
-      label: "Stockout Rate",
-      value: "11% (from 48%)",
+      label: "Stockout & Total Cost",
+      value: "11.2% (-31% / $65,951)",
     },
     metrics: [
       {
         label: "Stockout Rate",
-        value: "11%",
-        change: "-77.1%",
-        description: "Drastic drop from baseline 48% under-forecasting",
+        value: "11.2% (from 48.2%)",
+        change: "-76.8%",
+        description: "Across 3,680 test items on 45-day held-out window (40 SKUs x 2 stores)",
       },
       {
-        label: "Inventory Holding Cost",
-        value: "-31%",
-        change: "Cost savings",
-        description: "Optimized safety stock allocation via Newsvendor fractile",
+        label: "Total Inventory Cost",
+        value: "-31% ($65,951)",
+        change: "$20 vs $4",
+        description: "Stockout + holding cost reduction vs point-forecast baseline",
       },
       {
-        label: "Prediction Coverage",
-        value: "90% guaranteed",
-        change: "Conformalized",
-        description: "Finite-sample statistical validity without distributional assumptions",
+        label: "Empirical Coverage",
+        value: "90.87%",
+        change: "Target 90%",
+        description: "Multi-quantile LightGBM + CQR with leak-free train/cal/test split",
       },
       {
-        label: "API Throughput",
-        value: "450 req/s",
-        change: "Low latency",
-        description: "Sub-12ms inference served via Dockerized FastAPI instance",
+        label: "Microservice & CI",
+        value: "FastAPI + Docker",
+        change: "pytest + CI",
+        description: "Containerized replenishment endpoint verified with pytest in GitHub Actions",
       },
     ],
-    techStack: ["Python", "LightGBM", "MAPIE", "FastAPI", "Docker", "Optuna", "Pandas"],
+    techStack: ["Python", "LightGBM", "Conformal Prediction (CQR)", "FastAPI", "Docker", "pytest", "GitHub Actions", "Pandas"],
     problem: {
       context:
-        "Retail inventory planners using point forecasts suffer from asymmetric demand penalties: under-stocking leads to irreversible lost sales and customer dissatisfaction, while over-stocking locks up capital and causes inventory depreciation.",
+        "Retail inventory planners using point forecasts suffer from asymmetric demand penalties ($20 stockout cost vs $4 holding cost per unit): under-stocking causes expensive lost sales, while over-stocking ties up working capital.",
       painPoints: [
-        "Point forecasting models (ARIMA / standard regression) ignore tail risk uncertainty",
-        "48% baseline stockout rate during peak promotional volatility",
-        "Over-compensation with arbitrary safety stocks inflated warehouse holding costs by 45%",
+        "Point-forecast baselines miss tail demand risk, causing a 48.2% stockout rate",
+        "Temporal leakage between train, calibration, and test windows invalidates coverage guarantees",
+        "Need deterministic replenishment API endpoints tested under CI for ERP integration",
       ],
       constraints: [
-        "Strict 90% finite-sample marginal coverage guarantee on prediction intervals",
-        "Real-time API inference latency under 20ms for continuous replenishment systems",
-        "Model calibration must remain valid under non-Gaussian, intermittent retail demand",
+        "90% target marginal coverage on a 45-day held-out window (40 SKUs x 2 stores, 3,680 test items)",
+        "Strict leak-free train / calibration / test temporal split",
+        "Containerized FastAPI replenishment endpoint with automated pytest CI suite",
       ],
     },
     solution: {
@@ -1226,107 +1260,125 @@ def evaluate_experiment_rigor(control_users, variant_users, control_conv, varian
     id: "velora",
     slug: "velora",
     title: "Velora",
-    tagline: "AI-Powered Resume Builder & ATS Job Optimization Platform",
+    tagline: "AI career workspace: resume studio with optimistic locking, Kanban job tracker & AI mock interviews",
     category: "Full Stack",
     status: "DEPLOYED",
     year: "2025 – 2026",
     githubUrl: "https://github.com/Slash-495/Velora",
-    liveUrl: "https://velora-3jpcjj3y1-slashs-projects-1d391125.vercel.app/",
+    liveUrl: "https://veloraa-blue.vercel.app/",
     coldStartNote: "Hosted on Vercel • Active Project",
     summary:
-      "Designing and developing an AI-powered resume builder that generates ATS-friendly resumes, analyzes job descriptions, and provides personalized resume optimization suggestions. Architected the complete product workflow including resume generation, job tracking, template management, user authentication, and AI-driven content enhancement.",
+      "Built a full-stack AI career workspace (Next.js 15, React 19, TypeScript, Supabase PostgreSQL, Gemini, GitHub Actions) where job seekers build resumes with debounced autosave, track applications on a Kanban board, and practise with AI mock interviews backed by 10 authenticated Gemini API routes (25s timeouts & exponential-backoff retries). Verified concurrency correctness under load with optimistic locking (1 winner, 0 lost updates across 1,350 concurrent writes), an atomic Postgres-RPC rate limiter (10 of 50 admitted in 20/20 trials), Row-Level Security on every user table, an 8.4x query speedup via indexing (0.91 ms to 0.11 ms, EXPLAIN ANALYZE), and 54 Vitest tests (99% coverage).",
     primaryMetric: {
-      label: "ATS Optimization",
-      value: "AI-Driven Scoring",
+      label: "Concurrency & CI",
+      value: "0 lost writes • 54 Vitest",
     },
     metrics: [
       {
-        label: "Resume Generation",
-        value: "ATS-Friendly",
-        change: "Automated",
-        description: "Standardized semantic layouts ensuring parseability by major ATS screening algorithms",
+        label: "Optimistic Locking",
+        value: "0 lost updates",
+        change: "1,350 writes",
+        description: "Version column + Postgres trigger gave 1 winner across 1,350 concurrent writes",
       },
       {
-        label: "Job Tracking",
-        value: "Application Pipeline",
-        change: "Full Lifecycle",
-        description: "Tracks status from initial application through technical interviews and offer stages",
+        label: "Postgres-RPC Limiter",
+        value: "10 / 50 admitted",
+        change: "20/20 trials",
+        description: "Atomic rate limiter protecting 10 authenticated Gemini API routes",
       },
       {
-        label: "Frontend Architecture",
-        value: "Next.js 14 + TypeScript",
-        change: "Reactive",
-        description: "Multi-step interactive builder with instant preview and optimistic state management",
+        label: "Query Index Speedup",
+        value: "0.11 ms (8.4x)",
+        change: "EXPLAIN ANALYZE",
+        description: "Cut selective query latency from 0.91 ms to 0.11 ms via indexing",
       },
       {
-        label: "Content Enhancement",
-        value: "Contextual AI",
-        change: "Action-Oriented",
-        description: "Analyzes target job descriptions to extract missing skills and highlight quantifiable metrics",
+        label: "Vitest CI Suite",
+        value: "54 Tests (99%)",
+        change: "GitHub Actions",
+        description: "Grew from 24 to 54 tests covering resume and application data modules",
       },
     ],
-    techStack: ["Next.js 14", "TypeScript", "Tailwind CSS", "REST APIs", "AI-Assisted Development"],
+    techStack: [
+      "Next.js 15",
+      "React 19",
+      "TypeScript",
+      "Supabase (PostgreSQL)",
+      "PostgreSQL RLS",
+      "Gemini API",
+      "Tailwind CSS",
+      "Vitest",
+      "GitHub Actions",
+    ],
     problem: {
       context:
-        "Job seekers frequently struggle with inconsistent ATS parsing, keyword mismatches, and fragmented application tracking across dozens of open job portals.",
+        "Multi-tab debounced autosave, bursty generative AI interview practice, and multi-tenant career records create subtle race conditions—stale writes overwriting newer edits, rate-limiter bypasses under concurrent bursts, and cross-tenant exposure risks.",
       painPoints: [
-        "Unstandardized PDF layouts failing automated ATS parser verification",
-        "Lack of actionable keyword alignment between candidate resumes and specific job postings",
-        "Disorganized application tracking leading to missed follow-ups and lost opportunities",
+        "Silent last-write-wins lost updates during concurrent resume autosaves across tabs",
+        "Naive application-level rate limiting failing under simultaneous 50-request AI bursts",
+        "Slow selective queries and unguarded multi-tenant tables without Row-Level Security",
       ],
       constraints: [
-        "100% parseable standard ATS document layout hierarchy",
-        "Sub-second client-side preview rendering during typing and section rearrangement",
-        "Secure user authentication and local draft auto-saving",
+        "Zero lost updates under 1,350-write concurrency tests via Postgres optimistic locking",
+        "Strict atomic quota enforcement (10 of 50 simultaneous requests in 20/20 trials)",
+        "Row-Level Security on every user table and 25s timeout + exponential backoff on Gemini calls",
       ],
     },
     solution: {
       overview:
-        "Architected an end-to-end platform combining deterministic multi-step resume creation, AI-driven keyword extraction, and centralized application pipeline tracking.",
+        "Architected a Next.js 15 + React 19 career workspace backed by Supabase PostgreSQL with trigger-enforced optimistic locking, an atomic Postgres-RPC rate limiter, strict Row-Level Security, selective indexes, and 10 authenticated Gemini routes verified by 54 Vitest tests in CI.",
       architectureHighlights: [
-        "ATS Layout Engine: Strict semantic HTML-to-PDF rendering conforming to ATS parsing standards",
-        "Job Match Scorer: Compares resume experience bullet points against target job descriptions",
-        "Pipeline Dashboard: Visual application board organizing candidate applications by active stage",
+        "Concurrency-Safe Resume Studio: Debounced autosave guarded by version column + Postgres trigger (1 winner, 0 lost updates across 1,350 concurrent writes)",
+        "AI Mock Interviews & Kanban Tracker: 10 authenticated Gemini API routes with 25s timeouts, exponential-backoff retries, and atomic Postgres-RPC rate limiting (10/50 in 20/20 trials)",
+        "Multi-Tenant Isolation & CI: Row-Level Security on every user table, 8.4x indexed query speedup (0.91 ms -> 0.11 ms), and 54 Vitest tests (99% module coverage)",
       ],
       tradeOffs: [
         {
-          choice: "Clean semantic templates",
-          alternative: "Complex multi-column graphic layouts",
-          reason: "Multi-column graphics frequently crash automated ATS scanners and result in automatic rejection.",
+          choice: "Postgres trigger optimistic locking + atomic RPC limiter inside PostgreSQL",
+          alternative: "Application-memory locks or eventual consistency",
+          reason:
+            "Eliminates race windows across serverless Next.js route invocations, proving 0 lost updates across 1,350 concurrent writes and exact 10/50 gating in 20/20 trials.",
         },
         {
-          choice: "Client-side state caching with periodic server sync",
-          alternative: "Full server roundtrip per keystroke",
-          reason: "Guarantees lag-free editing performance while preventing draft loss.",
+          choice: "Row-Level Security (RLS) on every user table alongside parameterized queries",
+          alternative: "Relying solely on API route middleware user-ID filters",
+          reason:
+            "Defense in depth at the database layer ensures multi-tenant isolation cannot be bypassed by handler regressions.",
         },
       ],
     },
     architecture: {
-      diagramDescription: "User Draft -> ATS Optimization Engine -> PDF Compiler -> Pipeline Tracker",
+      diagramDescription:
+        "Next.js 15 / React 19 UI -> 10 Authenticated Routes (25s Timeout + Backoff) -> Supabase PostgreSQL [RLS + Optimistic Lock Trigger + Atomic RPC Limiter + Indexes]",
       nodes: [
-        { id: "v1", title: "Resume Builder", type: "input", description: "Form fields and work experience inputs", tech: "Next.js Form Engine" },
-        { id: "v2", title: "AI Keyword Matcher", type: "process", description: "Job description comparative analysis", tech: "Gemini / OpenAI" },
-        { id: "v3", title: "ATS PDF Compiler", type: "process", description: "Parseable single-column layout generator", tech: "Tailwind / PDF Renderer" },
-        { id: "v4", title: "Pipeline Board", type: "output", description: "Job application status tracker", tech: "TypeScript State" },
+        { id: "v1", title: "Resume Studio & Kanban", type: "input", description: "Debounced autosave, Kanban tracker & AI mock interviews", tech: "Next.js 15 / React 19" },
+        { id: "v2", title: "10 Gemini API Routes", type: "process", description: "Authenticated handlers with 25s timeout & exponential backoff", tech: "Gemini API / TS" },
+        { id: "v3", title: "Postgres Trigger & RPC", type: "process", description: "Optimistic locking (1,350 writes) & atomic limiter (10/50)", tech: "PostgreSQL RPC" },
+        { id: "v4", title: "Supabase RLS + CI", type: "storage", description: "RLS isolation, 0.11 ms indexed queries & 54 Vitest tests", tech: "Supabase / Vitest" },
       ],
       dataFlowSteps: [
-        "User inputs career history and target job description.",
-        "AI analyzer extracts crucial hard skills and suggests tailored bullet enhancements.",
-        "ATS layout engine previews formatting in real time without layout shift.",
-        "Finalized resume is compiled and logged into the active job application tracker.",
+        "User edits resumes with debounced autosave, manages applications on Kanban, or runs AI mock interviews.",
+        "Serverless route authenticates session and enforces quota via atomic Postgres-RPC rate limiter.",
+        "Resume writes execute through version-checked Postgres trigger, guaranteeing 0 lost updates across 1,350 concurrent attempts.",
+        "Indexed tables with Row-Level Security serve tenant-isolated queries in 0.11 ms, validated by 54 Vitest tests in GitHub Actions.",
       ],
     },
     codeHighlights: [
       {
-        title: "ATS Keyword Alignment & Gap Analyzer",
+        title: "Optimistic Locking Update with Version Trigger Guard",
         language: "typescript",
-        code: `export function analyzeJobMatch(resumeSkills: string[], jobKeywords: string[]) {
-  const matched = jobKeywords.filter(k => resumeSkills.includes(k.toLowerCase()));
-  const missing = jobKeywords.filter(k => !resumeSkills.includes(k.toLowerCase()));
-  const score = Math.round((matched.length / Math.max(jobKeywords.length, 1)) * 100);
-  return { score, matched, missing };
+        code: `const { data, error } = await supabase
+  .from("resumes")
+  .update({ content, updated_at: new Date().toISOString() })
+  .eq("id", resumeId)
+  .eq("version", expectedVersion) // Postgres trigger increments version atomically
+  .select("id, version")
+  .single();
+
+if (!data || error) {
+  throw new ConflictError("Stale version: concurrent edit already committed");
 }`,
-        explanation: "Quantifies keyword alignment percentage to give candidates transparent scoring before applying.",
+        explanation: "Version column paired with a PostgreSQL trigger yielded 1 winner and 0 lost updates across 1,350 concurrent writes.",
       },
     ],
     interactiveDemoType: "velora",
@@ -1442,34 +1494,34 @@ def evaluate_experiment_rigor(control_users, variant_users, control_conv, varian
 
 export const PROFILE_DATA = {
   name: "Arush Jain",
-  title: "AI Systems, Full-Stack & Analytics Engineer",
-  status: "Scalable AI Systems • Data Analytics Warehouses • Full-Stack Engineering",
+  title: "Full-Stack, Backend & AI Systems Engineer",
+  status: "TypeScript • Node.js • Python • PostgreSQL • Redis • AI Systems",
   location: "IIITDM Jabalpur / Remote",
   education: "B.Tech in Smart Manufacturing, IIITDM Jabalpur (2023 - 2027)",
   contact: {
     email: "jainarush423@gmail.com",
   },
   coreFocus: [
-    "Scalable AI Systems",
+    "Full-Stack & Backend Systems",
+    "Scalable AI Systems & RAG",
+    "PostgreSQL & Redis Caching",
     "Data & Analytics Warehouses",
-    "Multi-Agent Workflows",
-    "Full-Stack Applications",
   ],
-  bio: "Engineering scalable AI systems, data analytics pipelines, and robust full-stack applications with deep algorithmic foundations in data structures and systems design.",
+  bio: "Engineering reliable full-stack and backend systems with TypeScript, Node.js, Python, PostgreSQL, and Redis—focused on authentication, row-level security, rate limiting, caching with graceful fallback, and CI test coverage.",
   heroHeadline: "Building scalable AI systems, multi-agent workflows, and robust full-stack applications.",
   heroPunchline: "Building scalable AI systems, multi-agent workflows, and robust full-stack applications.",
   stats: [
     { label: "RailRoute Pass Rate", value: "100% Verified" },
     { label: "Legal RAG Precision", value: "94.2% P@4" },
-    { label: "Logistics Churn Impact", value: "R$ 1.73M Quantified" },
-    { label: "Projected Loss Avoided", value: "$96,300 (per 50K)" },
+    { label: "Velora Concurrency", value: "0 / 1,350 Lost" },
+    { label: "Duffy Failover", value: "0 / 7,495 Errors" },
   ],
   systemSpecs: {
     education: "IIITDM Jabalpur (2023 - 2027)",
     degree: "B.Tech in Smart Manufacturing",
-    honors: "Amazon ML Summer School 2026 • Patent Application Published",
-    runtime: "Next.js 14 App Router + FastAPI & Python",
-    architecture: "Multi-Agent DAGs & Analytics Warehouses",
+    honors: "Amazon ML Summer School 2026 • GCP Arcade Facilitator • Patent Published",
+    runtime: "Next.js 15 / React 19 + Node.js & FastAPI",
+    architecture: "Multi-Agent DAGs, Redis Cache & Analytics Warehouses",
     styling: "Tailwind CSS + Class-Based Dark Mode",
     motion: "Framer Motion Micro-Interactions",
     copilot: "In-Memory Lexical & BM25 Knowledge Retrieval",
@@ -1486,7 +1538,7 @@ export interface AchievementItem {
   id: string;
   title: string;
   badge: string;
-  category: "Intellectual Property" | "Selected Attendee" | "Education" | "Algorithms" | "Open Source";
+  category: "Intellectual Property" | "Selected Attendee" | "Cloud & Engineering" | "Education" | "Algorithms" | "Open Source";
   year: string;
   organization: string;
   description: string;
@@ -1509,17 +1561,36 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     year: "2026",
     organization: "Amazon Science & Machine Learning Division",
     description:
-      "Selected among thousands of applicants across premier Indian engineering institutions for intensive training and direct mentorship by Amazon Machine Learning Scientists. Immersed in foundational ML theory, large-scale deep learning, and frontier generative AI architectures.",
+      "Selected for Amazon ML Summer School 2026, a competitive program in machine learning and applied data science covering foundational ML theory, deep neural networks, dimensionality reduction, and frontier generative AI architectures.",
     highlights: [
       "Rigorous competitive selection process evaluating applied mathematics, statistics, and machine learning fundamentals",
       "Direct technical modules covering Supervised Learning, Deep Neural Networks, Dimensionality Reduction, and LLM Alignment",
       "Interactive technical masterclasses analyzing production-grade generative models and real-world deployment challenges at Amazon scale",
     ],
     metrics: [
-      { label: "Selection Rate", value: "Highly Competitive" },
-      { label: "Curriculum", value: "Amazon ML Scientists" },
+      { label: "Selection Rate", value: "Competitive Selection" },
+      { label: "Focus", value: "ML & Applied Data Science" },
     ],
     iconName: "Award",
+  },
+  {
+    id: "gcp-arcade-facilitator",
+    title: "Google Cloud Arcade Facilitator Program",
+    badge: "PROGRAM COMPLETION • 2024",
+    category: "Cloud & Engineering",
+    year: "2024",
+    organization: "Google Cloud",
+    description:
+      "Completed the Google Cloud Arcade Facilitator Program; built and deployed applications across Google Cloud Platform infrastructure including Compute Engine and Cloud Run.",
+    highlights: [
+      "Deployed containerized services and web workloads on GCP Compute Engine and Cloud Run",
+      "Hands-on cloud engineering covering IAM, VPC networking, container orchestration, and managed cloud services",
+    ],
+    metrics: [
+      { label: "Platform", value: "Compute Engine & Cloud Run" },
+      { label: "Status", value: "Completed" },
+    ],
+    iconName: "Cloud",
   },
   {
     id: "two-wheeler-footrest-patent",
@@ -1530,7 +1601,7 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     organization: "Indian Patent Office (App. No. 202421034177)",
     patentNumber: "202421034177",
     description:
-      "Designed a sensor-based automation system using embedded controllers and pressure sensors. Implemented hardware-software integration workflows with fail-safe operational logic (Indian Patent Application Published, App. No. 202421034177).",
+      "Patent application published (2025, App. No. 202421034177): Automatic Footrest Assembly for Two Wheeler, a sensor-based automation system using embedded controllers and pressure sensors with fail-safe operational logic.",
     highlights: [
       "Sensor-based automation: Pressure sensors & embedded microcontroller detecting passenger mounting state",
       "Fail-safe operational logic: Hardware-software integration workflows preventing deployment at speed",
@@ -1550,11 +1621,11 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     year: "2023 - 2027",
     organization: "Indian Institute of Information Technology, Design & Manufacturing, Jabalpur",
     description:
-      "Pursuing Bachelor of Technology with an interdisciplinary curriculum merging computational intelligence, autonomous robotic manufacturing, discrete optimization, and modern systems architecture.",
+      "Pursuing Bachelor of Technology (Expected 2027) with an interdisciplinary curriculum merging Data Structures & Algorithms, OOP, System Design, computational intelligence, and modern backend engineering.",
     highlights: [
-      "Core Coursework: Data Structures & Algorithms, Systems Design, Robotics & Automation, Probability & Statistics",
-      "Research & innovation focus on autonomous decision agents and mechanical-computational safety systems",
-      "Active contributor in institute technical fests, hackathons, and software engineering initiatives",
+      "Core Coursework: Data Structures & Algorithms, OOP, System Design, Robotics & Automation, Probability & Statistics",
+      "Research & innovation focus on autonomous decision agents and sensor-based embedded safety systems",
+      "Co-curricular leadership organizing College Literature Club events and active community Run Club participation",
     ],
     metrics: [
       { label: "Institute", value: "IIITDM Jabalpur" },
@@ -1589,21 +1660,21 @@ export const ACHIEVEMENTS: AchievementItem[] = [
   {
     id: "open-source-production-shipments",
     title: "Open-Source Software & Deployed Systems",
-    badge: "6+ PUBLIC REPOSITORIES & DEPLOYMENTS",
+    badge: "PUBLIC REPOSITORIES & DEPLOYMENTS",
     category: "Open Source",
     year: "2025 - 2026",
     organization: "Public Repositories & Deployments",
     description:
-      "Built and deployed end-to-end applications across multi-agent systems, data warehouses, and web products: Roznamcha CRM, Olist Analytics Engine, OptiMetrics A/B engine, Chambers GST-RAG legal intelligence, RailRoute Finder, and Duffy voice AI.",
+      "Built and deployed production-tested applications across full-stack workspaces, multi-agent systems, and analytics warehouses: Velora, Duffy, Chambers GST-RAG, RailRoute Finder, Roznamcha CRM, Olist Analytics Engine, and OptiMetrics.",
     highlights: [
-      "Roznamcha (Live CRM): PostgreSQL NTILE(5) RFM customer analytics & monthly cohort retention",
-      "Olist Analytics: Containerized 100k+ order data warehouse with Metabase BI & R$ 1.73M delay quantification",
-      "OptiMetrics: Statistical A/B experimentation engine in Python & Power BI projected to avoid $96,300 in lost revenue per 50K users",
-      "Chambers GST-RAG: Dual-stream FAISS + BM25 hybrid legal retrieval cutting hallucinations to 2.1%",
+      "Velora (Live): Next.js 15 & Supabase career workspace with optimistic locking (0/1,350 lost updates), Postgres RLS & 54 Vitest tests",
+      "Duffy (Live): React 19 + Express + Redis/MongoDB language platform with 6.6x p50 speedup, 0/7,495 failover errors & Stream WebRTC",
+      "GST-RAG (Live): FAISS (3072-dim) + BM25 + Cohere Rerank v3.5 legal copilot (94.2% P@4) & AWS Textract invoice auditor",
+      "Roznamcha / Olist / OptiMetrics: PostgreSQL NTILE(5) RFM analytics, 100k+ ELT warehouse & statistical A/B experimentation",
     ],
     metrics: [
-      { label: "Public Systems", value: "6 Repositories" },
-      { label: "Source Code", value: "100% Publicly Available" },
+      { label: "Public Systems", value: "10 Case Studies" },
+      { label: "CI & Testing", value: "Vitest / Supertest / pytest" },
     ],
     verificationLink: {
       label: "Explore GitHub Profile",

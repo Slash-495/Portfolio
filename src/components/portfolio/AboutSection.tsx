@@ -13,8 +13,12 @@ export function AboutSection() {
       note: "You'll Never Walk Alone. Aggressive Anfield supporter through every stoppage-time thriller.",
     },
     {
-      title: "Strava Miles",
-      note: "Logging pavement miles to flush mental cache and reset focus.",
+      title: "Community Run Club & Strava",
+      note: "Active member of a community Run Club—co-organizing running events and group games alongside logging Strava miles.",
+    },
+    {
+      title: "College Literature Club",
+      note: "Organized and managed College Literature Club events, coordinating execution, logistics, and team workflows.",
     },
     {
       title: "Rock Music Nerd",

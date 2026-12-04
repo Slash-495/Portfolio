@@ -2,7 +2,7 @@
 
 A personal developer portfolio and case-study showcase built with **Next.js 14**, **TypeScript**, and **Tailwind CSS**. Features technical deep-dives into multi-agent systems, data analytics pipelines, and full-stack applications, alongside an embedded local-first retrieval copilot.
 
-**Live Application**: [portfolio-slash.vercel.app](https://github.com/Slash-495/Portfolio)  
+**Live Application**: [arushjain.vercel.app](https://arushjain.vercel.app/)  
 **Author**: Arush Jain (B.Tech Smart Manufacturing @ IIITDM Jabalpur, 2027 Grad • Amazon ML Summer School 2026)
 
 ---
@@ -22,15 +22,15 @@ A personal developer portfolio and case-study showcase built with **Next.js 14**
 | Project | Category | Live Demo | Repository | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **RailRoute Agent** | AI Systems | [Live Streamlit ↗](https://rail-route-finder.streamlit.app/) | [Slash-495/Rail-Route-Finder](https://github.com/Slash-495/Rail-Route-Finder) | 3-agent train routing DAG (100% pass rate, n=12 scenarios) *(Free tier: ~30s cold wake)* |
-| **Chambers & Infrastructure** | AI Systems | [Live Streamlit ↗](https://chambersandinfastructures.streamlit.app/) | [Slash-495/GST-RAG](https://github.com/Slash-495/GST-RAG) | Dual-stream FAISS + BM25 legal RAG (94.2% Precision@4, n=20 benchmark) *(Free tier: ~30s cold wake)* |
+| **Chambers & Infrastructure (GST-RAG)** | AI Systems | [Live Streamlit ↗](https://chambersandinfastructures.streamlit.app/) | [Slash-495/GST-RAG](https://github.com/Slash-495/GST-RAG) | FAISS (3072-dim) + BM25 + Cohere v3.5 legal RAG (94.2% P@4, n=20) & AWS Textract invoice auditor *(~30s cold wake)* |
 | **Roznamcha** | Data & Analytics | [Live Vercel ↗](https://roznamcha-ivj4.vercel.app/) | [Slash-495/Roznamcha](https://github.com/Slash-495/Roznamcha) | Customer Analytics CRM powered by PostgreSQL `NTILE(5)` RFM views |
-| **Olist Analytics Engine** | Data & Analytics | — | [Slash-495/Olist-Analytics-Engine](https://github.com/Slash-495/Olist-Analytics-Engine) | Containerized PostgreSQL 15 ELT warehouse over 100k+ Brazilian orders |
-| **OptiMetrics** | Data & Analytics | — | [Slash-495/OptiMetrics](https://github.com/Slash-495/OptiMetrics) | Statistical A/B testing platform detecting mobile conversion crashes & novelty decay (projected $96,300 avoided loss) |
+| **Olist Analytics Engine** | Data & Analytics | — | [Slash-495/Olist-Analytics-Engine](https://github.com/Slash-495/Olist-Analytics-Engine) | 4-layer PostgreSQL ELT warehouse (`ROW_NUMBER`, `LAG`, 30d MAs), 3 Metabase dashboards, R$1.73M churn risk |
+| **OptiMetrics** | Data & Analytics | — | [Slash-495/OptiMetrics](https://github.com/Slash-495/OptiMetrics) | A/B engine (SRM chi-square, z-tests, Mann-Whitney U, Power BI DAX) projecting $96,300 avoided loss per 50K visitors |
 | **LeetLens** | Full Stack | — | [Slash-495/LeetLens](https://github.com/Slash-495/LeetLens) | Manifest V3 Chrome Extension with BYOK local-first AST visualizer |
-| **Duffy** | Full Stack | [Live Render ↗](https://duffy.onrender.com/) | [Slash-495/Duffy](https://github.com/Slash-495/Duffy) | AI-powered real-time communication platform with Whisper transcription *(~30s cold wake)* |
-| **Velora** | Full Stack | [Live Vercel ↗](https://velora-3jpcjj3y1-slashs-projects-1d391125.vercel.app/) | [Slash-495/Velora](https://github.com/Slash-495/Velora) | AI resume builder & ATS job tracking platform |
+| **Duffy** | Full Stack | [Live Render ↗](https://duffy.onrender.com/) | [Slash-495/Duffy](https://github.com/Slash-495/Duffy) | Language learning platform (React 19, Express, MongoDB, Redis fallback, Stream WebRTC, Gemini, 33 CI tests) *(~30s cold wake)* |
+| **Velora** | Full Stack | [Live Vercel ↗](https://veloraa-blue.vercel.app/) | [Slash-495/Velora](https://github.com/Slash-495/Velora) | AI career workspace: resume studio (optimistic locking, 0 lost writes), Kanban tracker, AI mock interviews & 54 Vitest tests |
 | **Two-Tower Recommender** | Applied ML | — | [Slash-495](https://github.com/Slash-495) | PyTorch dual-encoder candidate retrieval with hard-negative InfoNCE (+4.2% Recall@10) |
-| **Conformal Demand Forecasting** | Applied ML | — | [Slash-495/Conformal-Demand-Forecasting](https://github.com/Slash-495/Conformal-Demand-Forecasting) | LightGBM + split conformal intervals with Newsvendor optimization |
+| **Conformal Demand Forecasting** | Applied ML | — | [Slash-495/Conformal-Demand-Forecasting](https://github.com/Slash-495/Conformal-Demand-Forecasting) | Multi-quantile LightGBM + CQR (90.87% coverage) + Newsvendor cutting stockout 48.2%→11.2% & cost 31% ($65,951) |
 
 ---
 
@@ -50,10 +50,11 @@ Live demonstration links for Streamlit Cloud and Render free tiers automatically
 
 ## Career Milestones & Published Applications
 
-- **Amazon ML Summer School 2026**: Selective admission across premier Indian institutions; direct mentorship by Amazon ML Scientists in foundation models, deep learning, and generative AI.
+- **Amazon ML Summer School 2026**: Selected for a competitive program in machine learning and applied data science.
+- **Google Cloud Arcade Facilitator Program (2024)**: Completed program and deployed cloud-native apps on GCP (Compute Engine, Cloud Run).
 - **Patent Application Published**: *Automatic Footrest Assembly for Two Wheeler* (Indian Patent Application No. 202421034177, Published 2025). Sensor-based automation system using embedded controllers and pressure sensors with fail-safe operational logic.
 - **Competitive Programming**: 400+ algorithmic problems solved on [LeetCode](https://leetcode.com/u/Slash495/) & Codeforces. Author of open-source LeetLens AST visualizer.
-- **Academic Standing**: Final Year B.Tech in Smart Manufacturing at IIITDM Jabalpur (2023 - Present).
+- **Academic Standing**: B.Tech in Smart Manufacturing at IIITDM Jabalpur (2023 – Expected 2027).
 
 ---
 
